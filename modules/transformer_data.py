@@ -96,3 +96,52 @@ def demonstrate_alignment(tokens, labels, tokenizer=None):
     print("\n--- Word → Subword Mapping ---")
     for tok, lbl in zip(tokens, labels):
         print(f"  {tok!r:<20} → {ID2LABEL.get(lbl, lbl)}")
+
+
+def demonstrate_align_predictions_back_to_words(tokens, labels, tokenizer=None):
+    """
+    Demonstrates mapping subword-level predictions back to original word-level
+    labels using align_predictions_back_to_words().
+
+    Args:
+        tokens: List of word tokens, e.g. ["makanan", "enak"]
+        labels: List of label strings or IDs (parallel to tokens)
+        tokenizer: Optional pre-built tokenizer. If None, will try to create one.
+    """
+    print("\nTesting align_predictions_back_to_words demonstration...")
+
+    if tokenizer is None:
+        try:
+            tokenizer = create_tokenizer()
+        except Exception as e:
+            print(f"Online tokenizer download failed ({e}), skipping demonstration.")
+            return
+
+    encoded = tokenize_and_align_labels(tokens, labels, tokenizer)
+    subwords = tokenizer.convert_ids_to_tokens(encoded["input_ids"])
+    word_ids = encoded.word_ids()
+
+    # Simulate subword-level predictions (replace -100 with a dummy label ID)
+    dummy_id = next((k for k, v in ID2LABEL.items() if v == "O"), 0)
+    subword_preds = [lbl if lbl != -100 else dummy_id for lbl in encoded["labels"]]
+
+    word_preds = align_predictions_back_to_words(word_ids, subword_preds, ID2LABEL)
+
+    print("\n--- Subword Predictions → Word-Level Alignment ---")
+    print(f"{'Subword':<20} | {'Word ID':<8} | {'Subword Pred':<15} | {'Action'}")
+    print("-" * 72)
+    previous_word_idx = None
+    for sw, w_idx, pred_id in zip(subwords, word_ids, subword_preds):
+        pred_label = ID2LABEL.get(pred_id, f"UNKNOWN({pred_id})")
+        if w_idx is None:
+            action = "Skipped (special token)"
+        elif w_idx != previous_word_idx:
+            action = f"Kept → word[{w_idx}]"
+            previous_word_idx = w_idx
+        else:
+            action = "Skipped (continuation subword)"
+        print(f"{sw:<20} | {str(w_idx):<8} | {pred_label:<15} | {action}")
+
+    print("\n--- Reconstructed Word-Level Predictions ---")
+    for tok, pred in zip(tokens, word_preds):
+        print(f"  {tok!r:<20} → {pred}")

@@ -6,7 +6,7 @@ from modules.annotation import validate_annotation_manual
 from modules.train_crf import train_crf
 from modules.train_transformer import train_transformer
 from modules.evaluate import analyze_crf_errors, analyze_transformer_errors, evaluate_crf_metrics, evaluate_transformer_metrics
-from modules.transformer_data import demonstrate_alignment
+from modules.transformer_data import demonstrate_alignment, demonstrate_align_predictions_back_to_words
 
 OUT_DIR = Path("data")
 OUT_DIR.mkdir(exist_ok=True)
@@ -43,11 +43,3 @@ transformer_model = train_transformer(train, val)
 evaluate_transformer_metrics("data", transformer_model)
 transformer_errors = analyze_transformer_errors(OUT_DIR, transformer_model, normalize=False)
 transformer_errors_normalized = analyze_transformer_errors(OUT_DIR, transformer_model, normalize=True)
-
-# LABEL_LIST = ['I-SENTIMENT', 'O', 'I-ASPECT', 'B-SENTIMENT', 'B-ASPECT']
-# ID2LABEL = {i: label for i, label in enumerate(LABEL_LIST)}
-# tokens_test = ast.literal_eval(train["tokens"][1])
-# labels_test = ast.literal_eval(train["seq_label"][1])
-# labels_test = [ID2LABEL[l] for l in labels_test]
-
-# demonstrate_alignment(tokens_test, labels_test)
