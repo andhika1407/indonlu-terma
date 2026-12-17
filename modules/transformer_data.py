@@ -98,14 +98,14 @@ def demonstrate_alignment(tokens, labels, tokenizer=None):
         print(f"  {tok!r:<20} → {ID2LABEL.get(lbl, lbl)}")
 
 
-def demonstrate_align_predictions_back_to_words(tokens, labels, tokenizer=None):
+def demonstrate_align_predictions_back_to_words(tokens, model=None, tokenizer=None):
     """
-    Demonstrates mapping subword-level predictions back to original word-level
-    labels using align_predictions_back_to_words().
+    Demonstrates mapping subword-level model predictions back to original
+    word-level labels using align_predictions_back_to_words().
 
     Args:
-        tokens: List of word tokens, e.g. ["makanan", "enak"]
-        labels: List of label strings or IDs (parallel to tokens)
+        tokens: List of word tokens, e.g. ["kemarin", "kesini,", "tempatnya", "sejuk"]
+        model: Trained transformer model (optional; if None, uses dummy predictions).
         tokenizer: Optional pre-built tokenizer. If None, will try to create one.
     """
     print("\nTesting align_predictions_back_to_words demonstration...")
@@ -117,13 +117,29 @@ def demonstrate_align_predictions_back_to_words(tokens, labels, tokenizer=None):
             print(f"Online tokenizer download failed ({e}), skipping demonstration.")
             return
 
-    encoded = tokenize_and_align_labels(tokens, labels, tokenizer)
-    subwords = tokenizer.convert_ids_to_tokens(encoded["input_ids"])
-    word_ids = encoded.word_ids()
-
-    # Simulate subword-level predictions (replace -100 with a dummy label ID)
-    dummy_id = next((k for k, v in ID2LABEL.items() if v == "O"), 0)
-    subword_preds = [lbl if lbl != -100 else dummy_id for lbl in encoded["labels"]]
+    if model is not None:
+        import torch
+        model.eval()
+        device = next(model.parameters()).device
+        encoded = tokenizer(
+            tokens,
+            is_split_into_words=True,
+            truncation=True,
+            return_tensors="pt",
+        )
+        word_ids = encoded.word_ids()
+        input_ids = encoded["input_ids"].to(device)
+        attention_mask = encoded["attention_mask"].to(device)
+        with torch.no_grad():
+            outputs = model(input_ids=input_ids, attention_mask=attention_mask)
+            subword_preds = outputs.logits.argmax(dim=-1)[0].cpu().tolist()
+        subwords = tokenizer.convert_ids_to_tokens(encoded["input_ids"][0].tolist())
+    else:
+        encoded = tokenizer(tokens, is_split_into_words=True, truncation=True)
+        word_ids = encoded.word_ids()
+        dummy_id = next((k for k, v in ID2LABEL.items() if v == "O"), 0)
+        subword_preds = [dummy_id] * len(encoded["input_ids"])
+        subwords = tokenizer.convert_ids_to_tokens(encoded["input_ids"])
 
     word_preds = align_predictions_back_to_words(word_ids, subword_preds, ID2LABEL)
 

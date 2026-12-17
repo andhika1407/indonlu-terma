@@ -43,3 +43,13 @@ transformer_model = train_transformer(train, val)
 evaluate_transformer_metrics("data", transformer_model)
 transformer_errors = analyze_transformer_errors(OUT_DIR, transformer_model, normalize=False)
 transformer_errors_normalized = analyze_transformer_errors(OUT_DIR, transformer_model, normalize=True)
+
+LABEL_LIST = ['I-SENTIMENT', 'O', 'I-ASPECT', 'B-SENTIMENT', 'B-ASPECT']
+ID2LABEL = {i: label for i, label in enumerate(LABEL_LIST)}
+tokens_test = ast.literal_eval(train["tokens"][1])
+labels_test = ast.literal_eval(train["seq_label"][1])
+labels_test = [ID2LABEL[l] for l in labels_test]
+
+tokens_pred_example = "kemarin kesini, tempatnya sejuk dan harganya oke. Jos gandos".split()
+demonstrate_alignment(tokens_test, labels_test)
+demonstrate_align_predictions_back_to_words(tokens_pred_example, model=transformer_model)

@@ -19,13 +19,16 @@ tokenizer = create_tokenizer(model_dir)
 
 LABEL_LIST = ['I-SENTIMENT', 'O', 'I-ASPECT', 'B-SENTIMENT', 'B-ASPECT']
 ID2LABEL = {i: label for i, label in enumerate(LABEL_LIST)}
-tokens_test = ast.literal_eval(train["tokens"][1])
-labels_test = ast.literal_eval(train["seq_label"][1])
-labels_test = [ID2LABEL[l] for l in labels_test]
+# tokens_test = ast.literal_eval(train["tokens"][1])
+# labels_test = ast.literal_eval(train["seq_label"][1])
+
+tokens_test = ["mankjubkan", "idiot", "anjing", "miskin"]
+labels_test = [0, 0, 0, 1]
 
 demonstrate_alignment(tokens_test, labels_test)
 
-string_example = "acnya kurang dingin"
+string_example = "Ramahnya pelayan patut diacungi jempol."
+
 tokens_test = string_example.split()
 labels_pred_example = []
 detail_per_word = []   # simpan subwords, word_ids, subword_preds per kata
