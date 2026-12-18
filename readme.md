@@ -1,3 +1,6 @@
+# Link Demo
+<https://indonlu-terma.streamlit.app>
+
 # Panduan Menjalankan Proyek
 
 Ada **dua cara** menjalankan proyek ini. Hasilnya sama, jadi **pilih salah satu saja, jangan keduanya**.
@@ -5,7 +8,7 @@ Ada **dua cara** menjalankan proyek ini. Hasilnya sama, jadi **pilih salah satu 
 | Opsi | Cocok untuk | File yang dijalankan |
 |------|-------------|----------------------|
 | A. Python lokal | Menjalankan di komputer sendiri | `main.py` |
-| B. Google Colab | Tanpa setup lokal / butuh GPU gratis | `mlft_colab.ipynb` |
+| B. Google Colab | Tanpa setup lokal / butuh GPU gratis | `colab.ipynb` |
 
 ---
 

@@ -2,6 +2,6 @@
 __pycache__/
 .venv
 /data/
-/EXPERIMENTS/
+EXPERIMENTS/*
 !EXPERIMENTS/crf_best_model.joblib
 test.py
