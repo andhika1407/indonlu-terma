@@ -36,9 +36,13 @@ def load_crf():
 @st.cache_resource(show_spinner="Memuat model Transformer…")
 def load_transformer():
     from transformers import AutoModelForTokenClassification
-    model_dir = os.path.join(EXPERIMENTS_DIR, "transformer_best_model")
-    if not os.path.isdir(model_dir):
-        return None, None
+
+    # model_dir = os.path.join(EXPERIMENTS_DIR, "transformer_best_model")
+    # if not os.path.isdir(model_dir):
+    #     return None, None
+
+    model_dir = "BonBon1407/indobert-terma-dataset-lr-2e05"
+
     device = "cuda" if torch.cuda.is_available() else "cpu"
     tokenizer = create_tokenizer(model_dir)
     model = AutoModelForTokenClassification.from_pretrained(
